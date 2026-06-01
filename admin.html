@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin — MUSICA JAYA ELEKTRONIK</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        /* ═══ ADMIN PANEL STYLES ═══ */
+        :root {
+            --admin-sidebar: #040c1a;
+            --admin-header: rgba(4,12,26,0.97);
+        }
+
+        body { overflow-x: hidden; }
+
+        /* ── LOGIN SCREEN ── */
+        .admin-login-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .admin-login-card {
+            width: 100%;
+            max-width: 400px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 40px 36px;
+            box-shadow: var(--glow-blue);
+        }
+
+        .admin-login-card .brand {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .admin-login-card .brand-icon {
+            width: 64px; height: 64px;
+            background: linear-gradient(135deg, var(--blue-primary), var(--blue-accent));
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem; font-weight: 900;
+            font-family: 'Rajdhani', sans-serif;
+            color: #fff;
+            margin: 0 auto 14px;
+            box-shadow: var(--glow-blue);
+        }
+
+        .admin-login-card h2 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.5rem;
+            color: var(--silver-shine);
+            margin-bottom: 4px;
+        }
+
+        .admin-login-card p { color: var(--text-muted); font-size: 0.85rem; }
+
+        .admin-form-group { margin-bottom: 18px; }
+        .admin-form-group label {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--silver-light);
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+
+        .admin-input {
+            width: 100%;
+            background: rgba(10,35,71,0.6);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 11px 14px;
+            color: var(--text);
+            font-family: 'Exo 2', sans-serif;
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .admin-input:focus {
+            outline: none;
+            border-color: var(--blue-accent);
+            box-shadow: 0 0 0 3px rgba(30,144,255,0.15);
+        }
+
+        .admin-alert {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            margin-bottom: 16px;
+        }
+        .admin-alert.error {
+            background: rgba(220,53,69,0.15);
+            border: 1px solid rgba(220,53,69,0.35);
+            color: #ff6b7a;
+        }
+
+        /* ── MAIN PANEL LAYOUT ── */
+        .admin-panel { display: flex; min-height: 100vh; }
+
+        /* Sidebar */
+        .admin-sidebar {
+            width: 240px;
+            background: var(--admin-sidebar);
+            border-right: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            z-index: 200;
+            transition: transform 0.3s;
+        }
+
+        .sidebar-brand {
+            padding: 20px 18px;
+            border-bottom: 1px solid var(--card-border);
+        }
+        .sidebar-brand .logo-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--blue-primary), var(--blue-accent));
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.85rem; font-weight: 900;
+            font-family: 'Rajdhani', sans-serif;
+            color: #fff; margin-bottom: 8px;
+        }
+        .sidebar-brand h3 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.9rem;
+            color: var(--silver-shine);
+            line-height: 1.2;
+        }
+        .sidebar-brand small { color: var(--text-muted); font-size: 0.72rem; }
+
+        .sidebar-nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+
+        .sidebar-section {
+            padding: 8px 18px 4px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: var(--silver-dark);
+            text-transform: uppercase;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 18px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.88rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-family: 'Exo 2', sans-serif;
+            transition: background 0.15s, color 0.15s;
+            border-left: 3px solid transparent;
+        }
+        .sidebar-link:hover { background: rgba(30,144,255,0.08); color: var(--text); }
+        .sidebar-link.active {
+            background: rgba(30,144,255,0.12);
+            color: var(--blue-bright);
+            border-left-color: var(--blue-accent);
+        }
+        .sidebar-link .nav-icon { font-size: 1.1rem; width: 20px; text-align: center; }
+
+        .sidebar-footer {
+            padding: 16px 18px;
+            border-top: 1px solid var(--card-border);
+        }
+        .sidebar-footer button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            background: rgba(220,53,69,0.12);
+            border: 1px solid rgba(220,53,69,0.25);
+            border-radius: 8px;
+            color: #ff6b7a;
+            cursor: pointer;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+        }
+        .sidebar-footer button:hover { background: rgba(220,53,69,0.25); }
+
+        /* Main content */
+        .admin-content {
+            margin-left: 240px;
+            flex: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-topbar {
+            position: sticky;
+            top: 0;
+            background: var(--admin-header);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--card-border);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+        }
+
+        .admin-topbar h2 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.25rem;
+            color: var(--silver-shine);
+        }
+        .admin-topbar .topbar-meta { color: var(--text-muted); font-size: 0.82rem; }
+
+        .admin-body { padding: 28px; flex: 1; }
+
+        /* ── PAGES (tabs) ── */
+        .admin-page { display: none; }
+        .admin-page.active { display: block; }
+
+        /* ── STAT CARDS ── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 22px 20px;
+            position: relative;
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+        }
+        .stat-card:hover { box-shadow: var(--glow-blue); }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+        }
+        .stat-card.blue::before  { background: linear-gradient(90deg, var(--blue-primary), var(--blue-accent)); }
+        .stat-card.green::before { background: linear-gradient(90deg, #19c878, #5eeabb); }
+        .stat-card.yellow::before{ background: linear-gradient(90deg, #f59e0b, #fcd34d); }
+        .stat-card.purple::before{ background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+
+        .stat-icon { font-size: 1.8rem; margin-bottom: 10px; }
+        .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+        .stat-value { font-family: 'Rajdhani', sans-serif; font-size: 1.9rem; color: var(--silver-shine); font-weight: 700; }
+        .stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+
+        /* ── SECTION HEADER ── */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .section-header h3 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.15rem;
+            color: var(--silver-shine);
+        }
+
+        /* ── SEARCH BAR ── */
+        .search-bar {
+            position: relative;
+        }
+        .search-bar input {
+            background: rgba(10,35,71,0.6);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 8px 14px 8px 36px;
+            color: var(--text);
+            font-family: 'Exo 2', sans-serif;
+            font-size: 0.88rem;
+            width: 220px;
+            transition: border-color 0.2s;
+        }
+        .search-bar input:focus { outline: none; border-color: var(--blue-accent); }
+        .search-bar::before {
+            content: '🔍';
+            position: absolute;
+            left: 10px; top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.8rem;
+            pointer-events: none;
+        }
+
+        /* ── ADMIN TABLE ── */
+        .admin-table-wrap {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            overflow: hidden;
+            overflow-x: auto;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+
+        .admin-table thead {
+            background: rgba(7,20,40,0.8);
+        }
+        .admin-table th {
+            padding: 12px 16px;
+            text-align: left;
+            color: var(--text-muted);
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            border-bottom: 1px solid var(--card-border);
+            white-space: nowrap;
+        }
+        .admin-table td {
+            padding: 13px 16px;
+            border-bottom: 1px solid rgba(26,53,96,0.35);
+            color: var(--text);
+            vertical-align: middle;
+        }
+        .admin-table tbody tr:last-child td { border-bottom: none; }
+        .admin-table tbody tr:hover { background: rgba(30,144,255,0.04); }
+
+        .admin-table .right { text-align: right; }
+        .admin-table .center { text-align: center; }
+
+        .order-details-row td {
+            background: rgba(30,144,255,0.04);
+            padding: 16px 16px;
+        }
+        .order-details-inner {
+            display: grid;
+            gap: 12px;
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+        .order-details-inner .sub-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Avatar mini */
+        .user-avatar-mini {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--blue-primary), var(--blue-accent));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.95rem; font-weight: 700;
+            font-family: 'Rajdhani', sans-serif;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .user-cell { display: flex; align-items: center; gap: 10px; }
+        .user-cell-name { font-weight: 600; color: var(--silver-shine); }
+        .user-cell-email { font-size: 0.76rem; color: var(--text-muted); }
+
+        /* Status badge */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .badge-yellow { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+        .badge-green  { background: rgba(25,200,120,0.15); color: #5eeabb;  border: 1px solid rgba(25,200,120,0.3); }
+        .badge-red    { background: rgba(220,53,69,0.15);  color: #ff6b7a;  border: 1px solid rgba(220,53,69,0.3);  }
+        .badge-blue   { background: rgba(30,144,255,0.15); color: #4db8ff;  border: 1px solid rgba(30,144,255,0.3); }
+
+        /* Action buttons */
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid;
+            font-size: 0.78rem;
+            cursor: pointer;
+            font-family: 'Exo 2', sans-serif;
+            transition: background 0.15s;
+            background: none;
+        }
+        .action-btn.success {
+            border-color: rgba(25,200,120,0.35);
+            color: #5eeabb;
+        }
+        .action-btn.success:hover { background: rgba(25,200,120,0.12); }
+
+        .action-btn.danger {
+            border-color: rgba(220,53,69,0.35);
+            color: #ff6b7a;
+        }
+        .action-btn.danger:hover { background: rgba(220,53,69,0.12); }
+
+        .action-btn.info {
+            border-color: rgba(30,144,255,0.35);
+            color: #4db8ff;
+        }
+        .action-btn.info:hover { background: rgba(30,144,255,0.12); }
+
+        .action-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        /* Select status */
+        .status-select {
+            background: rgba(10,35,71,0.6);
+            border: 1px solid var(--card-border);
+            border-radius: 6px;
+            padding: 5px 8px;
+            color: var(--text);
+            font-size: 0.8rem;
+            font-family: 'Exo 2', sans-serif;
+            cursor: pointer;
+        }
+        .status-select:focus { outline: none; border-color: var(--blue-accent); }
+
+        /* Order items collapse */
+        .order-items-list {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .order-items-list strong { color: var(--silver-light); }
+
+        /* Empty state */
+        .table-empty {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-muted);
+        }
+        .table-empty .empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+        /* Toast notification */
+        .admin-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            z-index: 9999;
+            animation: slideUp 0.3s ease;
+            max-width: 300px;
+        }
+        .admin-toast.success {
+            background: rgba(25,200,120,0.2);
+            border: 1px solid rgba(25,200,120,0.4);
+            color: #5eeabb;
+        }
+        .admin-toast.error {
+            background: rgba(220,53,69,0.2);
+            border: 1px solid rgba(220,53,69,0.4);
+            color: #ff6b7a;
+        }
+        @keyframes slideUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+        /* Export button */
+        .btn-export {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: rgba(30,144,255,0.1);
+            border: 1px solid rgba(30,144,255,0.35);
+            border-radius: 8px;
+            color: var(--blue-bright);
+            font-size: 0.85rem;
+            font-family: 'Exo 2', sans-serif;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-export:hover { background: rgba(30,144,255,0.2); }
+
+        /* Password page */
+        .admin-password-note {
+            background: rgba(245,158,11,0.1);
+            border: 1px solid rgba(245,158,11,0.3);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin-bottom: 24px;
+            font-size: 0.85rem;
+            color: #f59e0b;
+        }
+        .admin-password-note code {
+            background: rgba(0,0,0,0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .admin-sidebar { transform: translateX(-100%); }
+            .admin-sidebar.open { transform: translateX(0); }
+            .admin-content { margin-left: 0; }
+            .admin-topbar { padding: 12px 16px; }
+            .admin-body { padding: 16px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ════ LOGIN SCREEN ════ -->
+<div id="loginScreen" class="admin-login-screen">
+    <div class="admin-login-card">
+        <div class="brand">
+            <div class="brand-icon">MJ</div>
+            <h2>Panel Administrator</h2>
+            <p>MUSICA JAYA ELEKTRONIK</p>
+        </div>
+
+        <div id="loginAlert" class="admin-alert error" hidden></div>
+
+        <form id="adminLoginForm">
+            <div class="admin-form-group">
+                <label>Password Administrator</label>
+                <input type="password" id="adminPw" class="admin-input" placeholder="Masukkan password admin" autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" style="width:100%; margin-top:4px;">
+                Masuk ke Panel Admin
+            </button>
+        </form>
+
+        <p style="text-align:center; margin-top:20px; font-size:0.82rem; color:var(--text-muted);">
+            <a href="index.html" style="color:var(--blue-accent);">← Kembali ke website</a>
+        </p>
+    </div>
+</div>
+
+<!-- ════ MAIN ADMIN PANEL ════ -->
+<div id="adminPanel" class="admin-panel" hidden>
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="sidebar-brand">
+            <div class="logo-icon">MJ</div>
+            <h3>MUSICA JAYA</h3>
+            <small>Panel Administrator</small>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="sidebar-section">Menu</div>
+            <button class="sidebar-link active" onclick="showPage('dashboard')" id="nav-dashboard">
+                <span class="nav-icon">📊</span> Dashboard
+            </button>
+            <button class="sidebar-link" onclick="showPage('orders')" id="nav-orders">
+                <span class="nav-icon">📦</span> Semua Pesanan
+            </button>
+            <button class="sidebar-link" onclick="showPage('users')" id="nav-users">
+                <span class="nav-icon">👥</span> Pengguna
+            </button>
+
+            <div class="sidebar-section" style="margin-top:12px;">Data</div>
+            <button class="sidebar-link" onclick="showPage('password')" id="nav-password">
+                <span class="nav-icon">🔑</span> Ubah Password
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button onclick="doAdminLogout()">
+                <span>🚪</span> Keluar dari Admin
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="admin-content">
+
+        <!-- TOP BAR -->
+        <div class="admin-topbar">
+            <h2 id="pageTitle">📊 Dashboard</h2>
+            <div class="topbar-meta" id="topbarMeta">Memuat data...</div>
+        </div>
+
+        <div class="admin-body">
+
+            <!-- ── PAGE: DASHBOARD ── -->
+            <div class="admin-page active" id="page-dashboard">
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card blue">
+                        <div class="stat-icon">📦</div>
+                        <div class="stat-label">Total Pesanan</div>
+                        <div class="stat-value" id="statOrders">—</div>
+                        <div class="stat-sub">seluruh transaksi</div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-label">Total Pendapatan</div>
+                        <div class="stat-value" id="statRevenue">—</div>
+                        <div class="stat-sub">dari semua order</div>
+                    </div>
+                    <div class="stat-card yellow">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-label">Pengguna Terdaftar</div>
+                        <div class="stat-value" id="statUsers">—</div>
+                        <div class="stat-sub">akun aktif</div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-label">Diproses</div>
+                        <div class="stat-value" id="statPending">—</div>
+                        <div class="stat-sub">menunggu konfirmasi</div>
+                    </div>
+                </div>
+
+                <!-- Recent Orders -->
+                <div class="section-header">
+                    <h3>📋 Pesanan Terbaru</h3>
+                    <button class="btn-export" onclick="showPage('orders')">Lihat Semua →</button>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Pembeli</th>
+                                <th>Produk</th>
+                                <th class="right">Total</th>
+                                <th>Metode</th>
+                                <th>Status</th>
+                                <th>Tanggal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentOrdersBody">
+                            <tr><td colspan="7" class="table-empty"><div class="empty-icon">📭</div>Belum ada pesanan</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ── PAGE: ALL ORDERS ── -->
+            <div class="admin-page" id="page-orders">
+                <div class="section-header">
+                    <h3>📦 Semua Pesanan</h3>
+                    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                        <div class="search-bar">
+                            <input type="text" id="orderSearch" placeholder="Cari nama / email..." oninput="filterOrders()">
+                        </div>
+                        <button class="btn-export" onclick="exportCSV('orders')">⬇ Export CSV</button>
+                    </div>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Pembeli</th>
+                                <th>Produk</th>
+                                <th class="right">Total</th>
+                                <th>Metode Bayar</th>
+                                <th>Status</th>
+                                <th>Tanggal</th>
+                                <th class="center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allOrdersBody">
+                            <tr><td colspan="8" class="table-empty"><div class="empty-icon">📭</div>Belum ada pesanan</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ── PAGE: USERS ── -->
+            <div class="admin-page" id="page-users">
+                <div class="section-header">
+                    <h3>👥 Daftar Pengguna</h3>
+                    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                        <div class="search-bar">
+                            <input type="text" id="userSearch" placeholder="Cari nama / email..." oninput="filterUsers()">
+                        </div>
+                        <button class="btn-export" onclick="exportCSV('users')">⬇ Export CSV</button>
+                    </div>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Pengguna</th>
+                                <th>Password</th>
+                                <th>Telepon</th>
+                                <th class="center">Total Order</th>
+                                <th class="right">Total Belanja</th>
+                                <th>Terakhir Login</th>
+                                <th>Bergabung</th>
+                                <th class="center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allUsersBody">
+                            <tr><td colspan="6" class="table-empty"><div class="empty-icon">👤</div>Belum ada pengguna</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ── PAGE: CHANGE PASSWORD ── -->
+            <div class="admin-page" id="page-password">
+                <div class="admin-password-note">
+                    ⚠️ Password admin saat ini tersimpan di file <code>js/database.js</code> pada baris
+                    <code>const DEFAULT_ADMIN_PASSWORD = '...';</code>. Ubah nilai tersebut untuk mengganti password.
+                </div>
+
+                <div style="max-width:440px; background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:28px;">
+                    <h3 style="font-family:'Rajdhani',sans-serif; color:var(--silver-shine); margin-bottom:20px;">🔑 Ubah Password Admin</h3>
+
+                    <div id="pwChangeAlert" class="admin-alert" hidden></div>
+
+                    <form id="pwChangeForm">
+                        <div class="admin-form-group">
+                            <label>Password Saat Ini</label>
+                            <input type="password" id="pwCurrent" class="admin-input" placeholder="Password lama">
+                        </div>
+                        <div class="admin-form-group">
+                            <label>Password Baru</label>
+                            <input type="password" id="pwNew" class="admin-input" placeholder="Minimal 8 karakter">
+                        </div>
+                        <div class="admin-form-group">
+                            <label>Konfirmasi Password Baru</label>
+                            <input type="password" id="pwConfirm" class="admin-input" placeholder="Ulangi password baru">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="margin-top:4px;">Simpan Password Baru</button>
+                    </form>
+
+                    <div style="margin-top:20px; padding:14px; background:rgba(30,144,255,0.07); border-radius:8px; font-size:0.82rem; color:var(--text-muted);">
+                        <strong style="color:var(--blue-bright);">📌 Catatan:</strong><br>
+                        Perubahan password di panel ini bersifat sementara (sesi ini saja). Untuk perubahan permanen, edit file <code style="font-size:0.88rem;">js/database.js</code>.
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /admin-body -->
+    </div><!-- /admin-content -->
+</div><!-- /admin-panel -->
+
+<script src="js/database.js"></script>
+<script>
+    // ─── STATE ───────────────────────────────────────────
+    let allOrders = [];
+    let allUsers  = [];
+    let allLoginHistory = [];
+    let tempAdminPw = null; // Password sementara jika diubah via panel
+
+    // ─── LOGIN ───────────────────────────────────────────
+    document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const pw = document.getElementById('adminPw').value.trim();
+        const alertEl = document.getElementById('loginAlert');
+
+        if (!pw) {
+            alertEl.textContent = 'Masukkan password admin.';
+            alertEl.hidden = false;
+            return;
+        }
+
+        const ok = adminLogin(pw);
+        if (ok) {
+            document.getElementById('loginScreen').hidden = true;
+            document.getElementById('adminPanel').hidden  = false;
+            loadAllData();
+        } else {
+            alertEl.textContent = 'Password salah. Coba lagi.';
+            alertEl.hidden = false;
+        }
+    });
+
+    // Guard on load
+    window.addEventListener('load', () => {
+        if (isAdminLoggedIn()) {
+            document.getElementById('loginScreen').hidden = true;
+            document.getElementById('adminPanel').hidden  = false;
+            loadAllData();
+        }
+    });
+
+    // ─── LOGOUT ──────────────────────────────────────────
+    function doAdminLogout() {
+        adminLogout();
+        document.getElementById('loginScreen').hidden = false;
+        document.getElementById('adminPanel').hidden  = true;
+        document.getElementById('adminPw').value = '';
+    }
+
+    // ─── PAGE NAVIGATION ─────────────────────────────────
+    function showPage(name) {
+        document.querySelectorAll('.admin-page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+        document.getElementById('page-' + name).classList.add('active');
+        document.getElementById('nav-' + name).classList.add('active');
+
+        const titles = {
+            dashboard: '📊 Dashboard',
+            orders:    '📦 Semua Pesanan',
+            users:     '👥 Pengguna',
+            password:  '🔑 Ubah Password'
+        };
+        document.getElementById('pageTitle').textContent = titles[name] || name;
+    }
+
+    // ─── LOAD DATA ───────────────────────────────────────
+    async function loadAllData() {
+        const stats = await getAdminStats();
+        allOrders       = await getAllOrders();
+        allUsers        = await getAllUsers();
+        allLoginHistory = await getAllLoginHistory();
+
+        // Update stats
+        document.getElementById('statOrders').textContent  = stats.totalOrders;
+        document.getElementById('statRevenue').textContent = formatRupiah(stats.totalRevenue);
+        document.getElementById('statUsers').textContent   = stats.totalUsers;
+        document.getElementById('statPending').textContent = stats.statusCount['Diproses'] || 0;
+
+        const now = new Date().toLocaleString('id-ID');
+        document.getElementById('topbarMeta').textContent = 'Update: ' + now;
+
+        renderRecentOrders();
+        renderAllOrders();
+        renderAllUsers();
+    }
+
+    function maskPassword(pw) {
+        return pw ? pw.replace(/./g, '•') : '—';
+    }
+
+    function getLastLogin(email) {
+        const entry = allLoginHistory.find(h => h.userEmail === email.toLowerCase().trim());
+        return entry ? formatDate(entry.createdAt) : 'Belum login';
+    }
+
+    // ─── STATUS BADGE ────────────────────────────────────
+    function statusBadge(status) {
+        const map = {
+            'Diproses': 'badge-yellow',
+            'Selesai':  'badge-green',
+            'Dibatalkan': 'badge-red',
+            'Dikirim':  'badge-blue'
+        };
+        return `<span class="badge ${map[status] || 'badge-blue'}">${status}</span>`;
+    }
+
+    // ─── DASHBOARD: RECENT ORDERS ────────────────────────
+    function renderRecentOrders() {
+        const tbody = document.getElementById('recentOrdersBody');
+        const recent = allOrders.slice(0, 8);
+
+        if (recent.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" class="table-empty"><div class="empty-icon">📭</div>Belum ada pesanan</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = recent.map(o => `
+            <tr>
+                <td><strong style="color:var(--blue-bright)">#${o.orderId}</strong></td>
+                <td>
+                    <div style="font-weight:600;color:var(--silver-shine)">${o.namaPembeli}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted)">${o.userEmail}</div>
+                </td>
+                <td>
+                    <div class="order-items-list">
+                        ${o.items.map(i => `<strong>${i.name}</strong> ×${i.quantity}`).join('<br>')}
+                    </div>
+                </td>
+                <td class="right" style="color:var(--blue-bright);font-weight:700;">${formatRupiah(o.totalPrice)}</td>
+                <td>${o.paymentMethod}</td>
+                <td>${statusBadge(o.status)}</td>
+                <td style="font-size:0.78rem;color:var(--text-muted)">${formatDate(o.createdAt)}</td>
+            </tr>
+        `).join('');
+    }
+
+    // ─── ALL ORDERS TABLE ────────────────────────────────
+    function renderAllOrders(filtered) {
+        const data  = filtered || allOrders;
+        const tbody = document.getElementById('allOrdersBody');
+
+        if (data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" class="table-empty"><div class="empty-icon">📭</div>Tidak ada pesanan</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = data.map(o => `
+            <tr id="order-row-${o.orderId}">
+                <td><strong style="color:var(--blue-bright)">#${o.orderId}</strong></td>
+                <td>
+                    <div style="font-weight:600;color:var(--silver-shine)">${o.namaPembeli}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted)">${o.userEmail}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted)">📱 ${o.telepon}</div>
+                </td>
+                <td>
+                    <div class="order-items-list">
+                        ${o.items.map(i =>
+                            `<strong>${i.name}</strong> ×${i.quantity} — ${formatRupiah(i.price)}`
+                        ).join('<br>')}
+                    </div>
+                </td>
+                <td class="right" style="color:var(--blue-bright);font-weight:700;">${formatRupiah(o.totalPrice)}</td>
+                <td>${o.paymentMethod}</td>
+                <td>
+                    <select class="status-select" onchange="changeOrderStatus(${o.orderId}, this.value)">
+                        ${['Diproses','Dikirim','Selesai','Dibatalkan'].map(s =>
+                            `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`
+                        ).join('')}
+                    </select>
+                </td>
+                <td style="font-size:0.78rem;color:var(--text-muted)">${formatDate(o.createdAt)}</td>
+                <td class="center">
+                    <div class="action-group">
+                        <button class="action-btn info" onclick="toggleOrderDetails(${o.orderId})">🔽 Rincian</button>
+                        <button class="action-btn danger" onclick="doDeleteOrder(${o.orderId})">🗑 Hapus</button>
+                    </div>
+                </td>
+            </tr>
+            <tr id="order-details-${o.orderId}" class="order-details-row" hidden>
+                <td colspan="8">
+                    <div class="order-details-inner">
+                        <div><strong>Rincian Pesanan</strong></div>
+                        <div class="sub-label">Produk:</div>
+                        <div>${o.items.map(i => `<div>${i.name} ×${i.quantity} — ${formatRupiah(i.price)} (${formatRupiah(i.price * i.quantity)})</div>`).join('')}</div>
+                        <div class="order-details-item"><span><strong>Total Harga</strong></span><span>${formatRupiah(o.totalPrice)}</span></div>
+                        <div class="order-details-item"><span><strong>Status</strong></span><span>${o.status}</span></div>
+                        <div class="order-details-item"><span><strong>Metode Bayar</strong></span><span>${o.paymentMethod}</span></div>
+                        <div class="order-details-item"><span><strong>Waktu Order</strong></span><span>${formatDate(o.createdAt)}</span></div>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function toggleOrderDetails(orderId) {
+        const detailRow = document.getElementById('order-details-' + orderId);
+        if (!detailRow) return;
+        detailRow.hidden = !detailRow.hidden;
+    }
+
+    function filterOrders() {
+        const q = document.getElementById('orderSearch').value.toLowerCase();
+        const filtered = allOrders.filter(o =>
+            o.namaPembeli.toLowerCase().includes(q) ||
+            o.userEmail.toLowerCase().includes(q) ||
+            String(o.orderId).includes(q)
+        );
+        renderAllOrders(filtered);
+    }
+
+    async function changeOrderStatus(orderId, newStatus) {
+        try {
+            await updateOrderStatus(orderId, newStatus);
+            // Update local data
+            const o = allOrders.find(x => x.orderId === orderId);
+            if (o) o.status = newStatus;
+            // Update stat
+            const stats = await getAdminStats();
+            document.getElementById('statPending').textContent = stats.statusCount['Diproses'] || 0;
+            showToast('Status pesanan #' + orderId + ' diubah ke ' + newStatus, 'success');
+            renderRecentOrders();
+        } catch(e) {
+            showToast('Gagal mengubah status', 'error');
+        }
+    }
+
+    async function doDeleteOrder(orderId) {
+        if (!confirm(`Hapus pesanan #${orderId}? Tindakan ini tidak dapat dibatalkan.`)) return;
+        await deleteOrder(orderId);
+        allOrders = allOrders.filter(o => o.orderId !== orderId);
+        showToast('Pesanan #' + orderId + ' dihapus', 'success');
+        renderAllOrders();
+        renderRecentOrders();
+        // Refresh stats
+        const stats = await getAdminStats();
+        document.getElementById('statOrders').textContent  = stats.totalOrders;
+        document.getElementById('statRevenue').textContent = formatRupiah(stats.totalRevenue);
+        document.getElementById('statPending').textContent = stats.statusCount['Diproses'] || 0;
+    }
+
+    // ─── ALL USERS TABLE ─────────────────────────────────
+    function renderAllUsers(filtered) {
+        const data  = filtered || allUsers;
+        const tbody = document.getElementById('allUsersBody');
+
+        if (data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" class="table-empty"><div class="empty-icon">👤</div>Belum ada pengguna</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = data.map(u => {
+            const userOrders  = allOrders.filter(o => o.userEmail === u.email);
+            const userSpend   = userOrders.reduce((s, o) => s + o.totalPrice, 0);
+            return `
+                <tr>
+                    <td>
+                        <div class="user-cell">
+                            <div class="user-avatar-mini">${u.avatar || u.nama.charAt(0).toUpperCase()}</div>
+                            <div>
+                                <div class="user-cell-name">${u.nama}</div>
+                                <div class="user-cell-email">${u.email}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="font-family:monospace; color:var(--text-muted);">${u.password || '—'}</td>
+                    <td>${u.telepon || '—'}</td>
+                    <td class="center">
+                        <span class="badge badge-blue">${userOrders.length} order</span>
+                    </td>
+                    <td class="right" style="color:var(--blue-bright);font-weight:600;">${formatRupiah(userSpend)}</td>
+                    <td>${getLastLogin(u.email)}</td>
+                    <td style="font-size:0.78rem;color:var(--text-muted)">${formatDate(u.createdAt)}</td>
+                    <td class="center">
+                        <div class="action-group">
+                            <button class="action-btn info" onclick="showUserOrders('${u.email}', '${u.nama}')">📋 Orders</button>
+                            <button class="action-btn danger" onclick="doDeleteUser('${u.email}', '${u.nama}')">🗑 Hapus</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function filterUsers() {
+        const q = document.getElementById('userSearch').value.toLowerCase();
+        const filtered = allUsers.filter(u =>
+            u.nama.toLowerCase().includes(q) ||
+            u.email.toLowerCase().includes(q)
+        );
+        renderAllUsers(filtered);
+    }
+
+    function showUserOrders(email, nama) {
+        document.getElementById('orderSearch').value = email;
+        filterOrders();
+        showPage('orders');
+        showToast('Menampilkan order milik ' + nama, 'success');
+    }
+
+    async function doDeleteUser(email, nama) {
+        const userOrders = allOrders.filter(o => o.userEmail === email);
+        const msg = userOrders.length > 0
+            ? `Hapus akun "${nama}" (${email})?\nAkun ini memiliki ${userOrders.length} riwayat pesanan.\nData pesanan tetap tersimpan.`
+            : `Hapus akun "${nama}" (${email})?`;
+
+        if (!confirm(msg)) return;
+        await deleteUser(email);
+        allUsers = allUsers.filter(u => u.email !== email);
+        renderAllUsers();
+        const stats = await getAdminStats();
+        document.getElementById('statUsers').textContent = stats.totalUsers;
+        showToast('Akun ' + nama + ' dihapus', 'success');
+    }
+
+    // ─── CHANGE PASSWORD ──────────────────────────────────
+    document.getElementById('pwChangeForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const current = document.getElementById('pwCurrent').value;
+        const newPw   = document.getElementById('pwNew').value;
+        const confirm_pw = document.getElementById('pwConfirm').value;
+        const alertEl = document.getElementById('pwChangeAlert');
+
+        const CURRENT_PW = tempAdminPw || DEFAULT_ADMIN_PASSWORD;
+
+        alertEl.className = 'admin-alert';
+        alertEl.hidden = false;
+
+        if (current !== CURRENT_PW) {
+            alertEl.className += ' error';
+            alertEl.textContent = 'Password saat ini salah.';
+            return;
+        }
+        if (newPw.length < 8) {
+            alertEl.className += ' error';
+            alertEl.textContent = 'Password baru minimal 8 karakter.';
+            return;
+        }
+        if (newPw !== confirm_pw) {
+            alertEl.className += ' error';
+            alertEl.textContent = 'Konfirmasi password tidak cocok.';
+            return;
+        }
+
+        tempAdminPw = newPw;
+        alertEl.className += ' success';
+        alertEl.textContent = '✓ Password berhasil diubah untuk sesi ini.';
+        alertEl.style.background = 'rgba(25,200,120,0.15)';
+        alertEl.style.borderColor = 'rgba(25,200,120,0.4)';
+        alertEl.style.color = '#5eeabb';
+        this.reset();
+    });
+
+    // ─── EXPORT CSV ──────────────────────────────────────
+    function exportCSV(type) {
+        let csv = '';
+        let filename = '';
+
+        if (type === 'orders') {
+            csv = 'Order ID,Pembeli,Email,Telepon,Produk,Jumlah Produk,Total,Metode Bayar,Status,Tanggal\n';
+            allOrders.forEach(o => {
+                const produkStr = o.items.map(i => `${i.name}x${i.quantity}`).join(' | ');
+                csv += `${o.orderId},"${o.namaPembeli}","${o.userEmail}","${o.telepon}","${produkStr}",${o.items.reduce((s,i)=>s+i.quantity,0)},${o.totalPrice},"${o.paymentMethod}","${o.status}","${formatDate(o.createdAt)}"\n`;
+            });
+            filename = 'pesanan_musica_jaya.csv';
+        } else {
+            csv = 'Nama,Email,Telepon,Total Order,Total Belanja,Bergabung\n';
+            allUsers.forEach(u => {
+                const orders = allOrders.filter(o => o.userEmail === u.email);
+                const spend  = orders.reduce((s,o) => s + o.totalPrice, 0);
+                csv += `"${u.nama}","${u.email}","${u.telepon}",${orders.length},${spend},"${formatDate(u.createdAt)}"\n`;
+            });
+            filename = 'pengguna_musica_jaya.csv';
+        }
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        link.click();
+        showToast('File CSV berhasil diunduh', 'success');
+    }
+
+    // ─── TOAST ───────────────────────────────────────────
+    function showToast(msg, type = 'success') {
+        const old = document.querySelector('.admin-toast');
+        if (old) old.remove();
+
+        const t = document.createElement('div');
+        t.className = `admin-toast ${type}`;
+        t.textContent = (type === 'success' ? '✓ ' : '✕ ') + msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 3000);
+    }
+</script>
+</body>
+</html>
